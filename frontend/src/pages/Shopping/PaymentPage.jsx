@@ -13,6 +13,7 @@ import QRCodeGenerator from "qrcode";
 import { useLocation, useNavigate } from "react-router-dom";
 import Button from "../../components/ui/Button.jsx";
 import Card from "../../components/ui/Card.jsx";
+import { trackPurchase } from "../../services/analytics.js";
 import { createPayment, getPaymentStatus } from "../../services/shopService.js";
 import "./PaymentPage.scss";
 
@@ -348,18 +349,27 @@ function PaymentPage() {
   useEffect(() => {
     if (!order || paymentResult) return undefined;
     const orderId = order.id || order._id;
+    let active = true;
     const checkStatus = async () => {
       try {
         const response = await getPaymentStatus(orderId);
-        if (response.data.paymentStatus === "paid") setPaymentResult("success");
-        else if (response.data.orderStatus === "cancelled") setPaymentResult("failure");
+        if (!active) return;
+        if (response.data.paymentStatus === "paid") {
+          setPaymentResult("success");
+          trackPurchase(order, response.data.orderId);
+        } else if (response.data.orderStatus === "cancelled") {
+          setPaymentResult("failure");
+        }
       } catch {
         // Polling errors are transient; the main payment link remains usable.
       }
     };
     void checkStatus();
     const intervalId = window.setInterval(checkStatus, 5000);
-    return () => window.clearInterval(intervalId);
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+    };
   }, [order, paymentResult]);
 
   const subtotal = useMemo(

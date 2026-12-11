@@ -4,6 +4,7 @@ import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import targetBundleUrl from '../assets/ar-targets/heritage-targets.mind?url'
 import { HERITAGE_EXPERIENCES } from '../data/heritageExperiences.js'
+import { trackAnalyticsEvent } from '../services/analytics.js'
 
 const TARGET_LOST_GRACE_MS = 1200
 const CAMERA_FRAME_TIMEOUT_MS = 10000
@@ -401,6 +402,7 @@ export default function useMindARSession(experiences = HERITAGE_EXPERIENCES) {
   const startAR = useCallback(async () => {
     const supportStatus = getSupportStatus()
     if (supportStatus !== 'idle') {
+      trackAnalyticsEvent('ar_camera_error', { error_code: supportStatus })
       setStatus(supportStatus)
       return
     }
@@ -413,6 +415,8 @@ export default function useMindARSession(experiences = HERITAGE_EXPERIENCES) {
     setRecognizedExperience(null)
     setNarrationState(createIdleNarrationState())
     setStatus('loading')
+    trackAnalyticsEvent('ar_scan_start')
+    const trackedTargets = new Set()
 
     // Prepare audio elements without downloading all narration files while the
     // target bundle and camera are starting on a mobile connection.
@@ -531,6 +535,11 @@ export default function useMindARSession(experiences = HERITAGE_EXPERIENCES) {
         anchor.onTargetFound = () => {
           if (!mountedRef.current || sessionId !== sessionIdRef.current) return
 
+          if (!trackedTargets.has(experience.targetIndex)
+            && trackAnalyticsEvent('ar_target_recognized', { heritage_id: experience.id })) {
+            trackedTargets.add(experience.targetIndex)
+          }
+
           if (targetLostTimerRef.current) {
             window.clearTimeout(targetLostTimerRef.current)
             targetLostTimerRef.current = null
@@ -609,12 +618,15 @@ export default function useMindARSession(experiences = HERITAGE_EXPERIENCES) {
         mindAR.renderer.render(mindAR.scene, mindAR.camera)
       })
       setStatus('scanning')
+      trackAnalyticsEvent('ar_camera_ready')
     } catch (sessionError) {
       if (!mountedRef.current || sessionId !== sessionIdRef.current) return
       releaseSession()
       setNarrationState(createIdleNarrationState())
-      setError(await getARSessionError(sessionError))
+      const cameraError = await getARSessionError(sessionError)
+      setError(cameraError)
       setStatus('error')
+      if (mountedRef.current) trackAnalyticsEvent('ar_camera_error', { error_code: cameraError.code })
     }
   }, [experiences, playNarration, releaseSession])
 

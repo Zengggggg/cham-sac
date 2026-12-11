@@ -22,6 +22,7 @@ import Card from "../../components/ui/Card.jsx";
 import Modal from "../../components/ui/Modal.jsx";
 import brandMark from "../../assets/elements/wtm_withstroke.png";
 import { listPublicQuestionGroups } from "../../services/questionService.js";
+import { trackAnalyticsEvent } from "../../services/analytics.js";
 import useMindARSession from "../../hooks/useMindARSession.js";
 import useArExperiences from "../../hooks/useArExperiences.js";
 import HeritageModelViewer from "./HeritageModelViewer.jsx";
@@ -304,6 +305,7 @@ function ArExperiencePage() {
   };
   const openRecognizedDetail = () => {
     if (!recognizedExperience) return;
+    trackAnalyticsEvent("ar_heritage_open", { heritage_id: recognizedExperience.id, view_source: "camera" });
     pauseAR();
     setDetailExperience(recognizedExperience);
     setRevealedAnswers({});
@@ -320,6 +322,7 @@ function ArExperiencePage() {
     setModelPreviewOpen(false);
   };
   const selectCatalogExperience = (experience) => {
+    trackAnalyticsEvent("ar_heritage_open", { heritage_id: experience.id, view_source: "catalog" });
     setSelectedExperience(experience);
     setModelPreviewOpen(false);
   };

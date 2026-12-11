@@ -8,6 +8,7 @@ import productFallback from "../../assets/product.png";
 import Button from "../../components/ui/Button.jsx";
 import Card from "../../components/ui/Card.jsx";
 import { getAccessToken, getStoredUser } from "../../services/apiClient.js";
+import { trackEcommerceEvent } from "../../services/analytics.js";
 import { getCart, removeCartItem, updateCartItem } from "../../services/shopService.js";
 import { normalizeCartItems } from "../../utils/cart.js";
 import "./MyCartPage.scss";
@@ -189,6 +190,7 @@ function MyCartPage() {
   };
 
   const continueToCheckout = () => {
+    trackEcommerceEvent("begin_checkout", selectedItems);
     navigate("/checkout");
   };
 

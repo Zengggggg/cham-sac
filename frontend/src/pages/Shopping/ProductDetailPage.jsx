@@ -23,6 +23,7 @@ import diceLightElement from "../../assets/elements/IMG_4819.PNG";
 import elementFour from "../../assets/elements/IMG_4820.PNG";
 import elementFive from "../../assets/elements/IMG_4821.PNG";
 import { getAccessToken, getStoredUser } from "../../services/apiClient.js";
+import { trackEcommerceEvent } from "../../services/analytics.js";
 import { addCartItem, getCart, getProduct } from "../../services/shopService.js";
 import { getCartProduct, getCartQuantity } from "../../utils/cart.js";
 import "./ProductDetailPage.scss";
@@ -54,6 +55,13 @@ const getCartOwner = () => {
 };
 
 const isVideoSource = (source) => /\.mp4(?:$|[?#])/i.test(source || "");
+
+const toAnalyticsItem = (product, quantity = 1) => ({
+  productId: product.id || product._id,
+  productName: product.name,
+  unitPrice: product.price,
+  quantity,
+});
 
 function ProductDetailSkeleton() {
   return (
@@ -143,6 +151,7 @@ function ProductDetailPage() {
     activeProductId.current = productId;
     let active = true;
     let requestVersion = 0;
+    let viewTracked = false;
     const loadProduct = () => {
       const version = ++requestVersion;
       const owner = getCartOwner();
@@ -155,8 +164,12 @@ function ProductDetailPage() {
       ])
       .then(([response, cartResponse]) => {
         if (active && version === requestVersion && owner === getCartOwner()) {
-          setProductData(response.data.product);
+          const loadedProduct = response.data.product;
+          setProductData(loadedProduct);
           setCartQuantity(getCartQuantity(cartResponse?.data?.cart, productId));
+          if (loadedProduct && !viewTracked) {
+            viewTracked = trackEcommerceEvent("view_item", [toAnalyticsItem(loadedProduct)]);
+          }
         }
       })
       .catch((error) => {
@@ -200,6 +213,7 @@ function ProductDetailPage() {
       if (!isCurrentProduct()) return;
       const updatedProduct = getCartProduct(response.data.cart, product.id);
       const nextCartQuantity = getCartQuantity(response.data.cart, product.id);
+      trackEcommerceEvent("add_to_cart", [toAnalyticsItem(updatedProduct || product, quantity)]);
       if (updatedProduct) {
         setProductData((current) => (current?.id || current?._id) === product.id ? ({
           ...current,

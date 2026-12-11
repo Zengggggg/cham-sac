@@ -1,11 +1,12 @@
 import { Toaster } from 'react-hot-toast'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import Footer from './components/layout/Footer.jsx'
 import Header from './components/layout/Header.jsx'
 import Navbar from './components/layout/Navbar.jsx'
 import MessengerButton from './components/layout/MessengerButton.jsx'
 import OnboardingTour from './components/layout/OnboardingTour.jsx'
+import GoogleAnalytics from './components/layout/GoogleAnalytics.jsx'
 import HomePage from './pages/Common/HomePage.jsx'
 import ContactUsPage from './pages/Common/ContactUsPage.jsx'
 import FAQ from './pages/Common/FAQ.jsx'
@@ -41,6 +42,7 @@ import ArExperiencePage from './pages/AR/ArExperiencePage.jsx'
 import QuestionsPage from './pages/Questions/QuestionsPage.jsx'
 import AdminQuestions from './pages/Admin/AdminQuestions.jsx'
 import { getAccessToken } from './services/apiClient.js'
+import { analyticsConsentKey, readAnalyticsConsent, storeAnalyticsConsent } from './services/analytics.js'
 import './App.css'
 
 function ScrollToTop() {
@@ -77,9 +79,27 @@ function ProtectedRoute({ children }) {
 }
 
 function App() {
+  const [analyticsConsent, setAnalyticsConsent] = useState(readAnalyticsConsent)
+
+  useEffect(() => {
+    const syncConsent = (event) => {
+      if (event.key === analyticsConsentKey || event.key === null) {
+        setAnalyticsConsent(readAnalyticsConsent())
+      }
+    }
+    window.addEventListener('storage', syncConsent)
+    return () => window.removeEventListener('storage', syncConsent)
+  }, [])
+
+  const updateAnalyticsConsent = (consent) => {
+    storeAnalyticsConsent(consent)
+    setAnalyticsConsent(consent)
+  }
+
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <GoogleAnalytics consent={analyticsConsent} onConsentChange={updateAnalyticsConsent} />
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
@@ -108,7 +128,7 @@ function App() {
         <Route path="/haunted-ghost" element={<Navigate to="/ar" replace />} />
         <Route path="/introduce-hlw26" element={<Layout><ListProductPage /></Layout>} />
         <Route path="/data-policy" element={<Layout><DataPolicy /></Layout>} />
-        <Route path="/privacy-policy" element={<Layout><TermOfPrivacy /></Layout>} />
+        <Route path="/privacy-policy" element={<Layout><TermOfPrivacy analyticsConsent={analyticsConsent} onAnalyticsConsentChange={updateAnalyticsConsent} /></Layout>} />
         <Route path="/terms-of-use" element={<Layout><TermOfUse /></Layout>} />
         <Route path="/403" element={<ErrorPage403 />} />
         <Route path="/offline" element={<InternetConnection />} />

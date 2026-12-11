@@ -1,6 +1,6 @@
 import { ShieldCheck } from 'lucide-react'
 
-function PolicyPage({ icon, eyebrow, title, intro, sections, note }) {
+function PolicyPage({ icon, eyebrow, title, intro, sections, note, children }) {
   return (
     <main className="policy-page">
       <div className="policy-shell">
@@ -17,6 +17,7 @@ function PolicyPage({ icon, eyebrow, title, intro, sections, note }) {
               {paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
             </section>
           ))}
+          {children}
           <aside className="policy-note">
             <ShieldCheck size={19} aria-hidden="true" />
             <span>{note}</span>

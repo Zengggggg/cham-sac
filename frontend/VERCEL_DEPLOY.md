@@ -43,3 +43,19 @@ Không đưa secret backend, MongoDB, JWT, Resend, payOS hoặc R2 vào Vercel f
 3. Trên điện thoại, mở `/ar` bằng HTTPS, cấp quyền camera và quét thẻ Hồ Gươm.
 4. Xác nhận model Tháp Rùa tải thành công và không có lỗi CORS từ `assets.chamsacviet.io.vn`.
 5. Kiểm tra đăng nhập Google và URL trở về sau thanh toán nếu các tính năng này được bật.
+
+## Google Analytics 4
+
+1. Trong GA4, mở **Admin → Data streams → Web**. Tại luồng của website, tắt **Enhanced measurement** để lượt xem và các thao tác do frontend chọn gửi không bị Google tag đo tự động thêm.
+2. Trong Vercel, đặt `VITE_GA_MEASUREMENT_ID=G-RN92K6YJWB` cho **Production**. Đây là mã của luồng `chamsacviet.io.vn`. Bản deploy tiếp theo sẽ lấy biến này khi build. Có thể dùng Measurement ID của luồng thử nghiệm riêng trong `frontend/.env.local` hoặc trên Preview. Vite bật `debug_mode` khi chạy `npm run dev`.
+3. Mở website, chọn **Cho phép** và chuyển qua các trang. Dùng **Reports → Realtime** hoặc **Admin → DebugView** khi đang bật chế độ debug để kiểm tra mỗi lần chuyển trang tạo một `page_view`. Lựa chọn đo lường có thể đổi trong **Chính sách bảo mật**. [Hướng dẫn kiểm tra GA4](https://developers.google.com/analytics/devguides/collection/ga4/troubleshoot)
+
+| Sự kiện | Thời điểm ghi nhận |
+| --- | --- |
+| `page_view` | Mở hoặc chuyển giữa các trang được đo. URL gửi đi chỉ chứa origin và đường dẫn, vì vậy không giữ tham số UTM. |
+| `view_item`, `add_to_cart`, `begin_checkout` | Tải thành công chi tiết sản phẩm, thêm sản phẩm thành công, hoặc chọn tiếp tục thanh toán trong giỏ hàng. |
+| `purchase` | Trang thanh toán nhận trạng thái `paid` từ backend. `transaction_id` giúp GA4 gộp lần gửi trùng. Giá trị tính bằng VND và phí giao hàng có tham số riêng. Giao dịch hoàn tất khi khách không mở trang xác nhận vẫn được ghi trong hệ thống đơn hàng, nhưng có thể thiếu trong GA4. |
+| `ar_scan_start`, `ar_camera_ready`, `ar_camera_error` | Bắt đầu quét, camera đã sẵn sàng, hoặc khởi động thất bại. |
+| `ar_target_recognized`, `ar_heritage_open` | Nhận diện lần đầu một địa danh trong phiên camera, hoặc mở chi tiết địa danh từ camera/danh mục. |
+
+Để phân tích WebAR theo địa danh, mã lỗi và nơi mở nội dung trong **Explore**, tạo các custom dimension phạm vi **Event** cho `heritage_id`, `error_code` và `view_source`. [Hướng dẫn tạo custom dimension](https://support.google.com/analytics/answer/14239696)

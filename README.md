@@ -301,6 +301,7 @@ VITE_GOOGLE_CLIENT_ID=your_web_client_id.apps.googleusercontent.com
 | `PORT` | Không | `8080` | Cổng HTTP của backend |
 | `FRONTEND_URL` | Không | `http://localhost:5173` | Origin được phép truy cập API qua CORS |
 | `VITE_GOOGLE_CLIENT_ID` | Có khi bật Google login | Không có | OAuth 2.0 Web Client ID công khai để frontend khởi tạo Google Identity Services; phải khớp `GOOGLE_CLIENT_ID` của backend |
+| `VITE_GA_MEASUREMENT_ID` | Có khi bật Analytics | Không có | Measurement ID công khai của luồng Web Google Analytics 4 dạng `G-…`. Xem [cách bật và kiểm tra GA4](./frontend/VERCEL_DEPLOY.md#google-analytics-4). |
 
 Frontend dùng `VITE_API_URL` làm origin của backend; để trống khi chạy local bằng Vite proxy. API client tự gắn access token, làm mới phiên bằng refresh token và dùng prefix `/chamsacviet`.
 

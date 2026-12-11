@@ -1,4 +1,6 @@
 import { LockKeyhole } from "lucide-react";
+import Button from "../../components/ui/Button.jsx";
+import { isAnalyticsConfigured } from "../../services/analytics.js";
 import PolicyPage from "./PolicyPage.jsx";
 import "./Policy.scss";
 
@@ -39,7 +41,9 @@ const sections = [
   },
 ];
 
-export default function TermOfPrivacy() {
+export default function TermOfPrivacy({ analyticsConsent, onAnalyticsConsentChange }) {
+  const analyticsEnabled = analyticsConsent === "granted";
+
   return (
     <PolicyPage
       icon={<LockKeyhole size={24} />}
@@ -48,6 +52,20 @@ export default function TermOfPrivacy() {
       intro="Chính sách này giúp bạn hiểu rõ hơn về cách Chạm Sắc Việt bảo vệ thông tin cá nhân và quyền riêng tư trong từng trải nghiệm."
       sections={sections}
       note="Việc tiếp tục sử dụng website đồng nghĩa với việc bạn đã đọc và hiểu những nội dung chính sách được công bố tại đây."
-    />
+    >
+      {isAnalyticsConfigured && (
+        <section className="policy-section" aria-labelledby="analytics-preferences">
+          <h2 id="analytics-preferences">Đo lường với Google Analytics</h2>
+          <p>Khi bạn cho phép, Google Analytics có thể dùng cookie để đo lượt truy cập, các bước mua sắm và thao tác WebAR. Dữ liệu đo lường chỉ gồm thông tin truy cập và sự kiện cần thiết cho báo cáo. Bạn có thể đổi lựa chọn bất cứ lúc nào tại đây.</p>
+          <Button
+            variant="secondary"
+            aria-pressed={analyticsEnabled}
+            onClick={() => onAnalyticsConsentChange(analyticsEnabled ? "denied" : "granted")}
+          >
+            Cho phép đo lường
+          </Button>
+        </section>
+      )}
+    </PolicyPage>
   );
 }
